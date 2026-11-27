@@ -116,13 +116,11 @@
               <label class="block text-xs font-semibold text-slate-300">Kata Sandi (Password)</label>
               <div class="flex items-center gap-2">
                 <button type="button" onclick="app.openForgotPasswordModal()" class="text-[11px] text-cyan-400 hover:underline">Lupa Kata Sandi?</button>
-                <span class="text-slate-600">&bull;</span>
-                <button type="button" onclick="app.fillDefaultPassword()" class="text-[11px] text-indigo-400 hover:underline">Isi Default</button>
               </div>
             </div>
             <div class="relative">
               <i data-lucide="lock" class="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400"></i>
-              <input type="password" id="login-password" required placeholder="••••••••" value="mahasiswa123" class="w-full bg-slate-900/90 border border-white/10 rounded-xl pl-10 pr-10 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono transition-all">
+              <input type="password" id="login-password" required placeholder="••••••••" value="" class="w-full bg-slate-900/90 border border-white/10 rounded-xl pl-10 pr-10 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 font-mono transition-all">
               <button type="button" onclick="app.togglePasswordVisibility('login-password', 'login-pass-icon')" class="absolute right-3 top-3 text-slate-400 hover:text-white transition-colors">
                 <i id="login-pass-icon" data-lucide="eye" class="w-4 h-4"></i>
               </button>
@@ -153,40 +151,6 @@
           Belum pernah masuk ke aplikasi? 
           <button type="button" onclick="app.switchAuthMode('register')" class="text-indigo-400 hover:text-indigo-300 font-bold underline ml-1">Daftar dengan Gmail Anda</button>
         </p>
-
-        <!-- Quick One-Click Demo Logins -->
-        <div class="pt-3 border-t border-white/10 space-y-2">
-          <p class="text-[11px] font-semibold text-slate-400 text-center uppercase tracking-wider">Akses Cepat (Demo Akun):</p>
-          
-          <!-- Mahasiswa Demo Buttons -->
-          <div id="login-demo-mhs" class="grid grid-cols-2 gap-2 text-xs">
-            <button type="button" onclick="app.quickLogin('mahasiswa')" class="p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-indigo-500/20 text-slate-200 transition-all text-left flex items-center gap-2 group">
-              <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=256&q=80" class="w-6 h-6 rounded-md object-cover ring-1 ring-indigo-500/40">
-              <div class="truncate">
-                <p class="font-bold text-[11px] text-white group-hover:text-indigo-400 truncate">Ahmad Gus</p>
-                <p class="text-[9px] text-slate-400">NIM: 20220801045</p>
-              </div>
-            </button>
-            <button type="button" onclick="app.quickLoginStudent2()" class="p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-indigo-500/20 text-slate-200 transition-all text-left flex items-center gap-2 group">
-              <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=256&q=80" class="w-6 h-6 rounded-md object-cover ring-1 ring-indigo-500/40">
-              <div class="truncate">
-                <p class="font-bold text-[11px] text-white group-hover:text-indigo-400 truncate">Fajar Pratama</p>
-                <p class="text-[9px] text-slate-400">NIM: 20220801012</p>
-              </div>
-            </button>
-          </div>
-
-          <!-- Dosen Demo Buttons -->
-          <div id="login-demo-dsn" class="hidden grid grid-cols-1 gap-2 text-xs">
-            <button type="button" onclick="app.quickLogin('dosen')" class="p-2.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-emerald-500/20 text-slate-200 transition-all text-left flex items-center gap-2 group">
-              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=256&q=80" class="w-6 h-6 rounded-md object-cover ring-1 ring-emerald-500/40">
-              <div class="truncate">
-                <p class="font-bold text-[11px] text-white group-hover:text-emerald-400 truncate">Dr. Ir. Hendra Gunawan, M.Kom</p>
-                <p class="text-[9px] text-slate-400">NIDN: 0412088301 &bull; Dosen Pengampu</p>
-              </div>
-            </button>
-          </div>
-        </div>
       </div>
 
       <!-- 2. REGISTER CONTAINER (DAFTAR DENGAN GMAIL) -->
