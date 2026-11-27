@@ -1,0 +1,13 @@
+{
+  "name": "kampusku-smart-hub",
+  "version": "1.0.0",
+  "description": "Aplikasi Pengumpulan Tugas dan Repositori Materi Kuliah Berbasis Web Semester 5",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["lms", "kuliah", "tugas", "materi", "mahasiswa", "dosen", "semester-5"],
+  "author": "FAL SMTS 5",
+  "license": "MIT"
+}

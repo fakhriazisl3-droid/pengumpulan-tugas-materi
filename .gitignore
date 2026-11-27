@@ -1,0 +1,9 @@
+# Database SQLite lokal (jangan di-upload ke GitHub)
+data/
+*.db
+*.sqlite
+
+# Dependencies & OS files
+node_modules/
+.DS_Store
+Thumbs.db
