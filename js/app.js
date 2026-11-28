@@ -1063,6 +1063,55 @@ class EduSphereApp {
   }
 
   /* ----------------- ASSIGNMENTS VIEW ----------------- */
+  renderDosenPortalPenilaian(container, courses, assignments) {
+    if (!container) return;
+    const subs = this.getVisibleSubmissions();
+    if (subs.length === 0) {
+      container.innerHTML = `
+        <div class="py-16 text-center space-y-3 glass-panel rounded-3xl border border-white/10">
+          <div class="w-14 h-14 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center mx-auto">
+            <i data-lucide="inbox" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-base font-bold text-white">Belum Ada Tugas Masuk</h3>
+          <p class="text-xs text-slate-400 max-w-sm mx-auto">Tugas yang dikumpulkan mahasiswa pada mata kuliah yang Anda ampu akan muncul di sini untuk dinilai.</p>
+        </div>
+      `;
+      lucide.createIcons();
+      return;
+    }
+    container.innerHTML = subs.map(sub => {
+      const assign = assignments.find(a => a.id === sub.assignmentId) || this.store.getAssignments().find(a => a.id === sub.assignmentId);
+      const course = assign ? (courses.find(c => c.id === assign.courseId) || courses[0]) : courses[0];
+      const badge = sub.status === 'graded'
+        ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Nilai: ${sub.score} / 100</span>`
+        : `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Belum Dinilai</span>`;
+      return `
+        <div class="glass-panel p-6 rounded-3xl border border-white/10 card-hover space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${course.badgeColor}">${esc(course.name)}</span>
+              ${assign && assign.meeting ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300">Pertemuan ${assign.meeting}</span>` : ''}
+              ${assign && assign.kelas ? `<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300">Kelas ${esc(assign.kelas)}</span>` : ''}
+            </div>
+            ${badge}
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1 min-w-0">
+              <h3 class="text-base font-bold text-white truncate">${assign ? esc(assign.title) : 'Tugas Mahasiswa'}</h3>
+              <p class="text-xs text-slate-300"><span class="font-semibold text-white">${esc(sub.studentName)}</span> &bull; NIM: <span class="font-mono">${esc(sub.studentNim)}</span></p>
+              <p class="text-[11px] text-cyan-300 font-mono truncate">${esc(sub.fileName)}${sub.githubUrl ? ` &bull; <a href="${esc(sub.githubUrl)}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:underline">Repository</a>` : ''}</p>
+            </div>
+            <button onclick="app.openDosenGradeModal('${sub.id}')" class="shrink-0 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-md shadow-emerald-600/30 transition-all flex items-center gap-1.5">
+              <i data-lucide="check-square" class="w-4 h-4"></i>
+              <span>${sub.status === 'graded' ? 'Edit Nilai' : 'Beri Nilai'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+    lucide.createIcons();
+  }
+
   renderAssignments() {
     const courses = this.store.getCourses();
     const select = document.getElementById('assignment-course-filter');
@@ -1134,7 +1183,7 @@ class EduSphereApp {
 
     const container = document.getElementById('assignments-container');
     if (this.currentRole === 'dosen') {
-      if (container) container.innerHTML = '';
+      this.renderDosenPortalPenilaian(container, courses, assignments);
       return;
     }
 
@@ -1812,6 +1861,7 @@ class EduSphereApp {
     Toast.show('Penilaian Tersimpan! 📝', `Nilai ${score}/100 untuk ${esc(sub.studentName)} telah berhasil disimpan.`, 'success');
 
     this.renderGrading();
+    this.renderAssignments();
   }
 
   exportGradesReport() {
