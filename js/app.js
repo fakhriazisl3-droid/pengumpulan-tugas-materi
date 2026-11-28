@@ -1642,11 +1642,10 @@ class EduSphereApp {
     const graded = mySubmissions.filter(s => s.status === 'graded');
     const avg = graded.length > 0 ? (graded.reduce((a, b) => a + b.score, 0) / graded.length).toFixed(1) : '-';
     document.getElementById('stat-avg-score').textContent = avg;
-    document.getElementById('stat-submitted-count').textContent = mySubmissions.length;
 
     const tbody = document.getElementById('student-submissions-tbody');
     if (mySubmissions.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" class="px-6 py-8 text-center text-slate-400">Belum ada tugas yang dikumpulkan.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" class="px-6 py-8 text-center text-slate-400">Belum ada tugas yang dikumpulkan.</td></tr>`;
       return;
     }
 
@@ -1662,17 +1661,10 @@ class EduSphereApp {
             </span>
             <p class="font-bold text-white mt-1 line-clamp-1">${assign ? esc(assign.title) : '-'}</p>
             ${assign && (assign.kelas || assign.meeting) ? `<p class="text-[10px] text-slate-300">Kelas ${assign.kelas ? esc(assign.kelas) : '-'} &bull; Pertemuan ${assign.meeting || '-'}</p>` : ''}
-            <p class="text-[10px] text-slate-400 font-mono">${esc(sub.token)}</p>
-          </td>
-          <td class="px-6 py-4 font-mono text-slate-300">
-            ${TimeHelper.formatDate(sub.submittedAt)}
           </td>
           <td class="px-6 py-4">
             <span class="font-mono text-slate-200 block truncate max-w-[150px]">${esc(sub.fileName)}</span>
             ${sub.githubUrl ? `<a href="${esc(sub.githubUrl)}" target="_blank" rel="noopener noreferrer" class="text-indigo-400 text-[10px] hover:underline flex items-center gap-1 mt-0.5"><i data-lucide="github" class="w-3 h-3"></i>Repository</a>` : ''}
-          </td>
-          <td class="px-6 py-4">
-            <span class="font-bold text-emerald-400 font-mono">${sub.plagiarismRate}%</span>
           </td>
           <td class="px-6 py-4">
             ${sub.status === 'graded'
