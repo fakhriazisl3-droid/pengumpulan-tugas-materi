@@ -528,7 +528,7 @@
             <i data-lucide="clipboard-check" class="w-6 h-6 text-purple-400"></i>
             <span id="assignments-view-title">Portal Pengumpulan Tugas Kuliah</span>
           </h1>
-          <p class="text-xs text-slate-300 mt-1">Kirimkan berkas tugas Anda tepat waktu dengan sistem verifikasi kode token tanda terima.</p>
+          <p id="assign-subtitle" class="text-xs text-slate-300 mt-1">Pilih mata kuliah, tulis judul tugas, lalu unggah berkas tugas Anda.</p>
         </div>
 
         <div id="dosen-create-assignment-btn-wrapper" class="flex items-center gap-3">
@@ -644,11 +644,16 @@
         <div class="glass-panel rounded-3xl border border-white/10 overflow-hidden">
           <div class="px-6 py-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 id="dosen-grading-table-title" class="font-bold text-sm text-white">Rekapitulasi Nilai Tugas Mahasiswa</h3>
-              <p id="dosen-grading-table-subtitle" class="text-xs text-slate-400">Ringkasan hasil nilai tugas mahasiswa per mata kuliah</p>
+              <h3 id="dosen-grading-table-title" class="font-bold text-sm text-white">Rekapitulasi Nilai &amp; Tugas Mahasiswa</h3>
+              <p id="dosen-grading-table-subtitle" class="text-xs text-slate-400">Pantau mahasiswa yang sudah mengumpulkan, belum mengumpulkan, dan nilainya</p>
             </div>
             
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="dosen-grade-status-filter" onchange="app.renderDosenGradingTable()" class="bg-slate-900/80 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-slate-300">
+                <option value="all">Semua Status</option>
+                <option value="submitted">Sudah Mengumpulkan</option>
+                <option value="missing">Belum Mengumpulkan</option>
+              </select>
               <select id="dosen-grade-course-filter" onchange="app.renderDosenGradingTable()" class="bg-slate-900/80 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-slate-300">
                 <option value="all">Semua Mata Kuliah</option>
                 <!-- Populated by JS -->
@@ -661,10 +666,10 @@
               <thead class="bg-slate-900/60 text-slate-400 uppercase tracking-wider text-[10px]">
                 <tr>
                   <th class="px-6 py-3.5">Mahasiswa</th>
-                  <th class="px-6 py-3.5">Mata Kuliah & Tugas</th>
-                  <th class="px-6 py-3.5">Waktu Submisi</th>
+                  <th class="px-6 py-3.5">Mata Kuliah &amp; Tugas</th>
+                  <th class="px-6 py-3.5">Status Pengumpulan</th>
                   <th class="px-6 py-3.5">Berkas Mahasiswa</th>
-                  <th class="px-6 py-3.5">Status Nilai</th>
+                  <th class="px-6 py-3.5">Nilai</th>
                   <th id="dosen-grading-action-th" class="px-6 py-3.5 text-right hidden">Aksi Penilaian</th>
                 </tr>
               </thead>

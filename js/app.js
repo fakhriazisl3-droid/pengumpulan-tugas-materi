@@ -554,16 +554,18 @@ class EduSphereApp {
       if (dosenBadge) dosenBadge.classList.remove('hidden');
       if (studentBadge) studentBadge.classList.add('hidden');
 
-      document.getElementById('nav-grading-label').textContent = 'Rekap Nilai';
+      document.getElementById('nav-grading-label').textContent = 'Rekap Nilai & Tugas';
       const assignTitle = document.getElementById('assignments-view-title');
       if (assignTitle) assignTitle.textContent = 'Portal Penilaian Tugas Kuliah';
+      const assignSub = document.getElementById('assign-subtitle');
+      if (assignSub) assignSub.textContent = 'Periksa dan beri nilai tugas yang dikumpulkan mahasiswa pada mata kuliah yang Anda ampu.';
       document.getElementById('assignments-filter-bar')?.classList.add('hidden');
       document.getElementById('dosen-upload-material-btn-wrapper')?.classList.remove('hidden');
       const uploadMatLabel = document.getElementById('upload-material-btn-label');
       if (uploadMatLabel) uploadMatLabel.textContent = '+ Unggah Materi Baru';
       document.getElementById('dosen-create-assignment-btn-wrapper')?.classList.remove('hidden');
       document.getElementById('student-submit-btn-wrapper')?.classList.add('hidden');
-      ['assign-subtitle', 'assignment-status-tabs', 'assignment-course-filter'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+      ['assignment-status-tabs', 'assignment-course-filter'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
       if (this.currentAuthUser && !this.getTaughtCourseIds().length && !this._askedCourses) {
         this._askedCourses = true;
         setTimeout(() => this.openDosenCoursesModal(), 500);
@@ -572,9 +574,8 @@ class EduSphereApp {
       if (studentBadge) studentBadge.classList.remove('hidden');
       if (dosenBadge) dosenBadge.classList.add('hidden');
 
-      document.getElementById('nav-grading-label').textContent = 'Nilai & Riwayat';
-      const assignTitle = document.getElementById('assignments-view-title');
-      if (assignTitle) assignTitle.textContent = 'Portal Pengumpulan Tugas Kuliah';
+      const assignSub = document.getElementById('assign-subtitle');
+      if (assignSub) assignSub.textContent = 'Pilih mata kuliah, tulis judul tugas, lalu unggah berkas tugas Anda.';
       document.getElementById('assignments-filter-bar')?.classList.remove('hidden');
       document.getElementById('dosen-upload-material-btn-wrapper')?.classList.remove('hidden');
       const uploadMatLabel = document.getElementById('upload-material-btn-label');
@@ -1673,8 +1674,8 @@ class EduSphereApp {
     } else {
       studentView.classList.add('hidden');
       dosenView.classList.remove('hidden');
-      title.innerHTML = `<i data-lucide="bar-chart-3" class="w-6 h-6 text-emerald-400"></i><span>Rekap Nilai</span>`;
-      subtitle.textContent = 'Rekapitulasi nilai tugas mahasiswa berdasarkan mata kuliah yang Anda ampu.';
+      title.innerHTML = `<i data-lucide="bar-chart-3" class="w-6 h-6 text-emerald-400"></i><span>Rekap Nilai &amp; Tugas</span>`;
+      subtitle.textContent = 'Rekapitulasi nilai dan status pengumpulan tugas mahasiswa (sudah mengumpulkan vs belum mengumpulkan).';
       this.renderDosenGradingTable();
     }
 
@@ -1733,51 +1734,88 @@ class EduSphereApp {
 
   renderDosenGradingTable() {
     const submissions = this.getVisibleSubmissions();
-    const assignments = this.store.getAssignments();
+    const assignments = this.getVisibleAssignments();
     const courses = this.store.getCourses();
+    const students = this.store.getAccounts().filter(a => a.role === 'mahasiswa');
     const filterCourseVal = document.getElementById('dosen-grade-course-filter')?.value || 'all';
+    const filterStatusVal = document.getElementById('dosen-grade-status-filter')?.value || 'all';
 
-    let list = [...submissions];
-    if (filterCourseVal !== 'all') {
-      const assignIdsInCourse = assignments.filter(a => a.courseId === filterCourseVal).map(a => a.id);
-      list = list.filter(s => assignIdsInCourse.includes(s.assignmentId));
-    }
+    const courseMatch = cId => filterCourseVal === 'all' || cId === filterCourseVal;
+    const rows = [];
+
+    // 1. Tugas dari dosen: tampilkan setiap mahasiswa (sudah vs belum mengumpulkan)
+    assignments.filter(a => a.createdByRole === 'dosen' && courseMatch(a.courseId)).forEach(assign => {
+      students.forEach(stu => {
+        const sub = submissions.find(s => s.assignmentId === assign.id && s.studentId === stu.id);
+        rows.push({
+          studentName: stu.name,
+          studentNim: stu.nim || '-',
+          assign,
+          course: courses.find(c => c.id === assign.courseId) || courses[0],
+          sub: sub || null,
+          submitted: Boolean(sub)
+        });
+      });
+    });
+
+    // 2. Tugas mandiri yang langsung dikumpulkan mahasiswa
+    submissions.forEach(sub => {
+      const assign = assignments.find(a => a.id === sub.assignmentId);
+      if (assign && assign.createdByRole === 'dosen') return;
+      if (assign && !courseMatch(assign.courseId)) return;
+      rows.push({
+        studentName: sub.studentName,
+        studentNim: sub.studentNim || '-',
+        assign,
+        course: assign ? (courses.find(c => c.id === assign.courseId) || courses[0]) : courses[0],
+        sub,
+        submitted: true
+      });
+    });
+
+    const filtered = rows.filter(r =>
+      filterStatusVal === 'all' ||
+      (filterStatusVal === 'submitted' && r.submitted) ||
+      (filterStatusVal === 'missing' && !r.submitted)
+    );
 
     document.getElementById('dosen-grading-action-th')?.classList.add('hidden');
     const tbody = document.getElementById('dosen-submissions-tbody');
-    if (list.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-8 text-center text-slate-400">Belum ada data rekap nilai pada filter ini.</td></tr>`;
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="px-6 py-8 text-center text-slate-400">Belum ada data rekap nilai &amp; tugas pada filter ini.</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = list.map(sub => {
-      const assign = assignments.find(a => a.id === sub.assignmentId);
-      const course = assign ? courses.find(c => c.id === assign.courseId) : courses[0];
+    tbody.innerHTML = filtered.map(r => {
+      const { assign, course, sub, submitted } = r;
+      const statusBadge = submitted
+        ? `<span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Sudah Mengumpulkan</span>`
+        : `<span class="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">Belum Mengumpulkan</span>`;
+      const scoreBadge = !submitted
+        ? `<span class="text-slate-500 font-mono">-</span>`
+        : sub.status === 'graded'
+          ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${sub.score} / 100</span>`
+          : `<span class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Menunggu Nilai</span>`;
 
       return `
         <tr class="hover:bg-white/5 transition-colors">
           <td class="px-6 py-4">
-            <p class="font-bold text-white">${esc(sub.studentName)}</p>
-            <p class="text-[10px] text-slate-400 font-mono">NIM: ${esc(sub.studentNim)}</p>
+            <p class="font-bold text-white">${esc(r.studentName)}</p>
+            <p class="text-[10px] text-slate-400 font-mono">NIM: ${esc(r.studentNim)}</p>
           </td>
           <td class="px-6 py-4">
             <span class="px-2 py-0.5 rounded text-[10px] font-bold ${course ? course.badgeColor : 'bg-slate-800'}">${course ? esc(course.name) : '-'}</span>
             <p class="text-xs font-semibold text-slate-200 mt-1 line-clamp-1">${assign ? esc(assign.title) : '-'}</p>
+            ${assign && (assign.kelas || assign.meeting) ? `<p class="text-[10px] text-slate-400">Kelas ${assign.kelas ? esc(assign.kelas) : '-'} &bull; Pertemuan ${assign.meeting || '-'}</p>` : ''}
           </td>
-          <td class="px-6 py-4 font-mono text-slate-300 text-[11px]">
-            <span class="block">Pertemuan ${assign && assign.meeting ? assign.meeting : '-'}</span>
-            <span class="block text-slate-400">Kelas ${assign && assign.kelas ? esc(assign.kelas) : '-'}</span>
-          </td>
+          <td class="px-6 py-4">${statusBadge}</td>
           <td class="px-6 py-4">
-            <span class="font-mono text-cyan-300 block truncate max-w-[150px] text-[11px]">${esc(sub.fileName)}</span>
-            <span class="text-[10px] text-slate-400">Turnitin Sim: <b class="text-emerald-400 font-mono">${sub.plagiarismRate}%</b></span>
-          </td>
-          <td class="px-6 py-4">
-            ${sub.status === 'graded'
-              ? `<span class="px-2.5 py-1 rounded-lg text-xs font-bold font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${sub.score} / 100</span>`
-              : `<span class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Belum Dinilai</span>`
+            ${submitted
+              ? `<span class="font-mono text-cyan-300 block truncate max-w-[160px] text-[11px]">${esc(sub.fileName)}</span>`
+              : `<span class="text-slate-500">-</span>`
             }
           </td>
+          <td class="px-6 py-4">${scoreBadge}</td>
         </tr>
       `;
     }).join('');
